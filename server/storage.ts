@@ -188,13 +188,11 @@ export class DatabaseStorage implements IStorage {
 
   // Order operations
   async getOrders(userId?: string, adminView?: boolean): Promise<Order[]> {
-    let query = db.select().from(orders);
-    
     if (userId && !adminView) {
-      query = query.where(eq(orders.userId, userId));
+      return await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
     }
     
-    return await query.orderBy(desc(orders.createdAt));
+    return await db.select().from(orders).orderBy(desc(orders.createdAt));
   }
 
   async getOrder(id: string): Promise<Order | undefined> {

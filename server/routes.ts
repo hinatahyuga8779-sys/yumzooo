@@ -11,7 +11,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-06-20",
+  apiVersion: "2025-08-27.basil",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -170,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/orders', isAuthenticated, async (req: any, res) => {
     try {
       const user = await storage.getUser(req.user.claims.sub);
-      const orders = await storage.getOrders(req.user.claims.sub, user?.isAdmin);
+      const orders = await storage.getOrders(req.user.claims.sub, user?.isAdmin ?? false);
       res.json(orders);
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -266,7 +266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: Math.round(amount * 100), // Convert to cents
         currency: "inr",
         metadata: {
-          userId: req.user.claims.sub,
+          userId: req.user?.claims?.sub || '',
         },
       });
       
@@ -292,7 +292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const reviewData = {
         ...req.body,
-        userId: req.user.claims.sub,
+        userId: req.user?.claims?.sub || '',
       };
 
       const review = await storage.createReview(reviewData);
