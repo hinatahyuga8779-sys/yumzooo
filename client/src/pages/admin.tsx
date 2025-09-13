@@ -74,18 +74,18 @@ export default function Admin() {
   // Fetch data
   const { data: restaurants, isLoading: restaurantsLoading } = useQuery<Restaurant[]>({
     queryKey: ["/api/restaurants"],
-    enabled: isAuthenticated && user?.isAdmin,
+    enabled: isAuthenticated && !!user?.isAdmin,
   });
 
   const { data: orders, isLoading: ordersLoading } = useQuery<Order[]>({
     queryKey: ["/api/orders"],
-    enabled: isAuthenticated && user?.isAdmin,
+    enabled: isAuthenticated && !!user?.isAdmin,
   });
 
   // Get menu items for first restaurant (for demo)
   const { data: menuItems, isLoading: menuItemsLoading } = useQuery<MenuItem[]>({
     queryKey: ["/api/restaurants", restaurants?.[0]?.id, "menu-items"],
-    enabled: isAuthenticated && user?.isAdmin && restaurants?.[0]?.id,
+    enabled: isAuthenticated && !!user?.isAdmin && !!restaurants?.[0]?.id,
   });
 
   // Forms
@@ -304,7 +304,7 @@ export default function Admin() {
     totalOrders: orders?.length || 0,
     revenue: orders?.reduce((sum, order) => sum + parseFloat(order.total.toString()), 0) || 0,
     activeUsers: 0, // Would need user tracking
-    avgRating: restaurants?.reduce((sum, r) => sum + parseFloat(r.rating?.toString() || "0"), 0) / (restaurants?.length || 1) || 0,
+    avgRating: restaurants && restaurants.length > 0 ? restaurants.reduce((sum, r) => sum + parseFloat(r.rating?.toString() || "0"), 0) / restaurants.length : 0,
   };
 
   const getStatusColor = (status: string) => {
@@ -695,7 +695,7 @@ export default function Admin() {
                             <FormItem>
                               <FormLabel>Description</FormLabel>
                               <FormControl>
-                                <Textarea placeholder="Item description" {...field} data-testid="textarea-item-description" />
+                                <Textarea placeholder="Item description" {...field} value={field.value || ""} data-testid="textarea-item-description" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -723,7 +723,7 @@ export default function Admin() {
                             <FormItem>
                               <FormLabel>Image URL</FormLabel>
                               <FormControl>
-                                <Input placeholder="https://example.com/image.jpg" {...field} data-testid="input-item-image" />
+                                <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ""} data-testid="input-item-image" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -739,7 +739,7 @@ export default function Admin() {
                                 <FormControl>
                                   <input
                                     type="checkbox"
-                                    checked={field.value}
+                                    checked={field.value || false}
                                     onChange={field.onChange}
                                     data-testid="checkbox-vegetarian"
                                   />
@@ -757,7 +757,7 @@ export default function Admin() {
                                 <FormControl>
                                   <input
                                     type="checkbox"
-                                    checked={field.value}
+                                    checked={field.value || false}
                                     onChange={field.onChange}
                                     data-testid="checkbox-spicy"
                                   />
@@ -922,7 +922,7 @@ export default function Admin() {
                             <FormItem>
                               <FormLabel>Cuisine Type</FormLabel>
                               <FormControl>
-                                <Input placeholder="e.g., Italian, Indian, Chinese" {...field} data-testid="input-restaurant-cuisine" />
+                                <Input placeholder="e.g., Italian, Indian, Chinese" {...field} value={field.value || ""} data-testid="input-restaurant-cuisine" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -936,7 +936,7 @@ export default function Admin() {
                             <FormItem>
                               <FormLabel>Description</FormLabel>
                               <FormControl>
-                                <Textarea placeholder="Restaurant description" {...field} data-testid="textarea-restaurant-description" />
+                                <Textarea placeholder="Restaurant description" {...field} value={field.value || ""} data-testid="textarea-restaurant-description" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -950,7 +950,7 @@ export default function Admin() {
                             <FormItem>
                               <FormLabel>Delivery Time</FormLabel>
                               <FormControl>
-                                <Input placeholder="e.g., 25-30 min" {...field} data-testid="input-restaurant-delivery-time" />
+                                <Input placeholder="e.g., 25-30 min" {...field} value={field.value || ""} data-testid="input-restaurant-delivery-time" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
