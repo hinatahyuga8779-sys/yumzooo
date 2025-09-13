@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
+import Restaurants from "@/pages/restaurants";
 import Location from "@/pages/location";
 import Restaurant from "@/pages/restaurant";
 import Cart from "@/pages/cart";
@@ -28,6 +29,7 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/restaurants" component={Restaurants} />
           <Route path="/location" component={Location} />
           <Route path="/restaurant/:id" component={Restaurant} />
           <Route path="/cart" component={Cart} />
